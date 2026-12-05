@@ -656,7 +656,7 @@
 /* Stage 10: Pencil Sketch Frame */
 .ge-sketch-frame {
   position: relative;
-  width: min(290px, 84vw);
+  width: min(360px, 92vw);
   background: #fdfaf2;
   border-radius: 14px;
   padding: 12px 12px 14px;
@@ -671,7 +671,7 @@
 .ge-sketch-canvas-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 4.4;
+  height: min(400px, 52dvh);
   border-radius: 8px;
   overflow: hidden;
   background: #f9f4e8;
@@ -682,7 +682,7 @@
 .ge-sketch-canvas-wrap img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -748,8 +748,8 @@
 /* Stage 12: Real Photo Polaroid Stack */
 .ge-stack-stage {
   position: relative;
-  width: min(268px, 82vw);
-  height: 315px;
+  width: min(380px, 92vw);
+  height: min(490px, 64dvh);
   margin: 6px auto 12px;
   touch-action: pan-y;
 }
@@ -788,7 +788,7 @@
 .ge-stack-photo img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   pointer-events: none;
 }

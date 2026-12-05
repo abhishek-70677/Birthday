@@ -1117,13 +1117,15 @@ export class GiftExperience {
       const w = canvas.width;
       const h = canvas.height;
 
-      // Draw cropped cover image to offscreen canvas
+      // Draw contained image to offscreen canvas so the whole photo is visible
       const srcCanvas = document.createElement('canvas');
       srcCanvas.width = w;
       srcCanvas.height = h;
       const sCtx = srcCanvas.getContext('2d');
+      sCtx.fillStyle = '#f9f4e8';
+      sCtx.fillRect(0, 0, w, h);
 
-      const scale = Math.max(w / img.width, h / img.height);
+      const scale = Math.min(w / img.width, h / img.height);
       const dw = img.width * scale;
       const dh = img.height * scale;
       sCtx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
