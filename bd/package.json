@@ -1,0 +1,14 @@
+{
+  "name": "heartcraft-gift-studio",
+  "version": "1.0.0",
+  "description": "Interactive birthday & love gift card creator with live preview, custom QR code, and 9-stage interactive experience",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}

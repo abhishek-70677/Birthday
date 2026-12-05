@@ -1,0 +1,874 @@
+:root {
+  --ge-bg-top: #fff5f8;
+  --ge-bg-bottom: #ffd6e5;
+  --ge-accent: #c9184a;
+  --ge-accent-soft: #ff758f;
+  --ge-accent-pale: #ffe5ec;
+  --ge-ink: #590d22;
+  --ge-ink-muted: #8a3b52;
+  --ge-card-bg: rgba(255, 255, 255, 0.92);
+  --ge-font-script: 'Dancing Script', cursive;
+  --ge-font-serif: 'Cormorant Garamond', Georgia, serif;
+  --ge-font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.ge-stage-root[data-theme="miles-apart"] {
+  --ge-bg-top: #1a1033;
+  --ge-bg-bottom: #4a154b;
+  --ge-accent: #ff5d8f;
+  --ge-accent-soft: #ff85a1;
+  --ge-accent-pale: rgba(255, 93, 143, 0.18);
+  --ge-ink: #fff0f6;
+  --ge-ink-muted: #f3c4d6;
+  --ge-card-bg: rgba(34, 18, 61, 0.88);
+}
+
+.ge-stage-root[data-theme="sky-dream"] {
+  --ge-bg-top: #e8f4ff;
+  --ge-bg-bottom: #d8c8ff;
+  --ge-accent: #4c3b9c;
+  --ge-accent-soft: #7b66d6;
+  --ge-accent-pale: #ece8ff;
+  --ge-ink: #221a4c;
+  --ge-ink-muted: #524785;
+  --ge-card-bg: rgba(255, 255, 255, 0.92);
+}
+
+.ge-stage-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--ge-bg-top) 0%, var(--ge-bg-bottom) 100%);
+  color: var(--ge-ink);
+  font-family: var(--ge-font-sans);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ge-confetti-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* Floating ambient particles */
+.ge-ambient-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.ge-float-heart {
+  position: absolute;
+  opacity: 0.25;
+  animation: geFloatUp 8s linear infinite;
+}
+
+@keyframes geFloatUp {
+  0% { transform: translateY(105%) scale(0.8) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.35; }
+  85% { opacity: 0.3; }
+  100% { transform: translateY(-15%) scale(1.1) rotate(18deg); opacity: 0; }
+}
+
+/* Clouds footer */
+.ge-clouds {
+  position: absolute;
+  bottom: -8px;
+  left: -5%;
+  width: 110%;
+  height: 92px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.92;
+}
+
+/* Screen container */
+.ge-screen {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3.5vh, 28px) clamp(12px, 4vw, 20px);
+  box-sizing: border-box;
+  text-align: center;
+  overflow-y: auto;
+  animation: geFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes geFadeIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ge-script-title {
+  font-family: var(--ge-font-script);
+  font-size: clamp(1.75rem, 5vw, 2.35rem);
+  font-weight: 700;
+  color: var(--ge-accent);
+  line-height: 1.15;
+  margin: 0 0 8px;
+}
+
+.ge-subtitle {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ge-ink-muted);
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.ge-btn-primary {
+  background: linear-gradient(135deg, var(--ge-accent), var(--ge-accent-soft));
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 24px;
+  font-family: var(--ge-font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(201, 24, 74, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ge-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(201, 24, 74, 0.35);
+}
+
+.ge-btn-primary:active {
+  transform: scale(0.96);
+}
+
+.ge-btn-secondary {
+  background: var(--ge-card-bg);
+  color: var(--ge-ink);
+  border: 1.5px solid var(--ge-accent-soft);
+  border-radius: 999px;
+  padding: 9px 22px;
+  font-family: var(--ge-font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+/* Stage 1: QR Card */
+.ge-qr-card {
+  background: #fff9fb;
+  border-radius: 22px;
+  padding: 20px 22px 18px;
+  box-shadow: 0 18px 40px rgba(89, 13, 34, 0.14);
+  border: 1px solid rgba(201, 24, 74, 0.12);
+  cursor: pointer;
+  transition: transform 0.25s ease;
+  max-width: 245px;
+  width: 100%;
+  color: #590d22;
+}
+
+.ge-qr-card:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.ge-heart-qr-wrap {
+  position: relative;
+  width: 185px;
+  height: 170px;
+  margin: 8px auto 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ge-heart-qr-code {
+  position: relative;
+  z-index: 2;
+  width: 78px;
+  height: 78px;
+  background: #ffffff;
+  padding: 4px;
+  border-radius: 8px;
+  margin-top: -12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.ge-heart-qr-code img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ge-tap-hint {
+  font-size: 0.78rem;
+  color: var(--ge-ink-muted);
+  margin-top: 12px;
+  font-weight: 500;
+  animation: gePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes gePulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+/* Stage 2: Passcode */
+.ge-pin-dots {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 12px 0 8px;
+}
+
+.ge-pin-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--ge-accent-soft);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.ge-pin-box.filled {
+  background: var(--ge-accent);
+  transform: scale(1.06);
+}
+
+.ge-pin-dots.shake {
+  animation: geShake 0.38s ease;
+}
+
+@keyframes geShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.ge-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, clamp(42px, 12vw, 50px));
+  gap: clamp(8px, 2vw, 10px);
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.ge-key-btn {
+  width: clamp(42px, 12vw, 50px);
+  height: clamp(42px, 12vw, 50px);
+  border-radius: 50%;
+  border: 1.5px solid rgba(201, 24, 74, 0.22);
+  background: var(--ge-card-bg);
+  color: var(--ge-ink);
+  font-family: var(--ge-font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.ge-key-btn:hover {
+  background: var(--ge-accent-pale);
+}
+
+.ge-key-btn:active {
+  transform: scale(0.92);
+}
+
+.ge-key-empty {
+  visibility: hidden;
+}
+
+/* Stage 3: Countdown */
+.ge-countdown-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 14px 0 18px;
+}
+
+.ge-time-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ge-time-val {
+  font-family: var(--ge-font-serif);
+  font-size: 2.3rem;
+  font-weight: 700;
+  color: var(--ge-accent);
+  line-height: 1;
+}
+
+.ge-time-lbl {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: var(--ge-ink-muted);
+  margin-top: 4px;
+}
+
+.ge-time-sep {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ge-accent-soft);
+  margin-top: -14px;
+}
+
+/* Stage 4: Playful Yes / No */
+.ge-yesno-area {
+  position: relative;
+  width: 100%;
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.ge-no-btn {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Stage 5: Balloons */
+.ge-balloons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(88px, 114px));
+  gap: clamp(10px, 2.5vh, 18px) clamp(14px, 5vw, 24px);
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.ge-balloon-slot {
+  height: clamp(94px, 16vh, 114px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.ge-balloon-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  animation: geBob 2.6s ease-in-out infinite;
+  transition: transform 0.15s ease;
+}
+
+.ge-balloon-btn:hover {
+  transform: scale(1.08);
+}
+
+.ge-balloon-slot:nth-child(2) .ge-balloon-btn { animation-delay: 0.4s; }
+.ge-balloon-slot:nth-child(3) .ge-balloon-btn { animation-delay: 0.8s; }
+.ge-balloon-slot:nth-child(4) .ge-balloon-btn { animation-delay: 1.1s; }
+
+@keyframes geBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.ge-revealed-word {
+  font-family: var(--ge-font-script);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ge-accent);
+  animation: gePopWord 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes gePopWord {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Stage 6: Candle */
+.ge-candle-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 6, 12, 0.72);
+  z-index: 9;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.ge-candle-dim.active {
+  opacity: 1;
+}
+
+.ge-cake-wrap {
+  position: relative;
+  cursor: pointer;
+  margin: 10px 0 12px;
+}
+
+.ge-flame {
+  transform-origin: center bottom;
+  animation: geFlicker 0.28s ease-in-out infinite alternate;
+}
+
+@keyframes geFlicker {
+  from { transform: scale(1) rotate(-2deg); }
+  to { transform: scale(1.08, 0.94) rotate(2deg); }
+}
+
+.ge-wish-text {
+  position: relative;
+  z-index: 12;
+  color: #ffffff;
+  font-family: var(--ge-font-script);
+  font-size: 1.65rem;
+  margin-top: 8px;
+  text-shadow: 0 2px 14px rgba(255, 133, 161, 0.7);
+  animation: geFadeIn 0.6s ease both;
+}
+
+/* Stage 7: Rose Bouquet */
+.ge-bouquet-stage {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 10px 14px;
+  box-sizing: border-box;
+}
+
+.ge-bouquet-grid {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  align-items: center;
+  gap: 8px 4px;
+  margin: 6px 0;
+}
+
+.ge-note-card {
+  background: var(--ge-card-bg);
+  color: var(--ge-ink);
+  border: 1px solid rgba(201, 24, 74, 0.16);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  box-shadow: 0 6px 16px rgba(89, 13, 34, 0.1);
+  opacity: 0;
+}
+
+.ge-note-card.anim-pop { animation: geAnimPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.ge-note-card.anim-left { animation: geAnimLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.ge-note-card.anim-right { animation: geAnimRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.ge-note-card.anim-flip { animation: geAnimFlip 0.6s ease-out forwards; }
+.ge-note-card.anim-drop { animation: geAnimDrop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.ge-note-card.anim-zoom { animation: geAnimZoom 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+@keyframes geAnimPop {
+  from { opacity: 0; transform: scale(0.35); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes geAnimLeft {
+  from { opacity: 0; transform: translateX(-34px) rotate(-4deg); }
+  to { opacity: 1; transform: translateX(0) rotate(0); }
+}
+@keyframes geAnimRight {
+  from { opacity: 0; transform: translateX(34px) rotate(4deg); }
+  to { opacity: 1; transform: translateX(0) rotate(0); }
+}
+@keyframes geAnimFlip {
+  from { opacity: 0; transform: perspective(300px) rotateX(75deg); }
+  to { opacity: 1; transform: perspective(300px) rotateX(0); }
+}
+@keyframes geAnimDrop {
+  from { opacity: 0; transform: translateY(-28px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes geAnimZoom {
+  from { opacity: 0; transform: scale(1.35) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.ge-bouquet-bloom {
+  animation: geAnimPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.ge-typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  background: var(--ge-accent);
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: geBlink 0.75s step-end infinite;
+}
+
+@keyframes geBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.ge-bouquet-center {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ge-bouquet-center svg {
+  width: clamp(92px, 26vw, 128px);
+  height: auto;
+}
+
+@media (max-width: 360px) {
+  .ge-note-card {
+    font-size: 0.66rem;
+    padding: 6px 7px;
+  }
+}
+
+.ge-trees-row {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+/* Stage 8: Wishing Jar */
+.ge-jar-wrap {
+  position: relative;
+  width: 150px;
+  height: 175px;
+  margin: 6px auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ge-jar-firefly {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffd166;
+  box-shadow: 0 0 10px 3px rgba(255, 209, 102, 0.75);
+  animation: geFirefly 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes geFirefly {
+  from { transform: translate(0, 0) scale(0.85); opacity: 0.55; }
+  to { transform: translate(8px, -12px) scale(1.15); opacity: 1; }
+}
+
+.ge-wish-input-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 310px;
+  margin-top: 4px;
+}
+
+.ge-wish-input {
+  flex: 1;
+  background: var(--ge-card-bg);
+  border: 1.5px solid var(--ge-accent-soft);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  color: var(--ge-ink);
+  outline: none;
+}
+
+/* Stage 9: Scratch-Off Card */
+.ge-scratch-card {
+  position: relative;
+  width: min(295px, 86vw);
+  height: 168px;
+  border-radius: 18px;
+  background: #fffcf5;
+  border: 2px solid #f0c9d4;
+  box-shadow: 0 16px 38px rgba(89, 13, 34, 0.16);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  box-sizing: border-box;
+  margin: 10px auto 12px;
+}
+
+.ge-scratch-secret {
+  font-family: var(--ge-font-script);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #a4133c;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.ge-scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  transition: opacity 0.45s ease;
+}
+
+/* Stage 10: Pencil Sketch Frame */
+.ge-sketch-frame {
+  position: relative;
+  width: min(290px, 84vw);
+  background: #fdfaf2;
+  border-radius: 14px;
+  padding: 12px 12px 14px;
+  box-shadow: 0 18px 40px rgba(89, 13, 34, 0.18), inset 0 0 24px rgba(180, 145, 110, 0.14);
+  border: 1px solid #e6dac8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ge-sketch-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f9f4e8;
+  border: 1px solid #e2d5c1;
+}
+
+.ge-sketch-canvas-wrap canvas,
+.ge-sketch-canvas-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ge-pencil-tip {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 5;
+  transform: translate(-4px, -20px);
+  transition: left 0.06s linear, top 0.06s linear;
+}
+
+/* Stage 9: Envelope & Letter */
+.ge-envelope-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  transition: transform 0.25s ease;
+}
+
+.ge-envelope-btn:hover {
+  transform: translateY(-4px) scale(1.03);
+}
+
+.ge-letter-card {
+  width: 100%;
+  max-width: min(440px, 92%);
+  height: min(78%, 540px);
+  background: #fffcf5;
+  color: #4a1c2a;
+  border-radius: 16px;
+  padding: 18px 16px;
+  box-shadow: 0 18px 40px rgba(89, 13, 34, 0.18);
+  border: 1px solid #f2d7df;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.ge-letter-scroll {
+  flex: 1;
+  overflow-y: auto;
+  font-family: var(--ge-font-script);
+  font-size: 1.08rem;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  padding-right: 4px;
+  margin-top: 8px;
+}
+
+.ge-letter-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.ge-letter-scroll::-webkit-scrollbar-thumb {
+  background: rgba(201, 24, 74, 0.25);
+  border-radius: 4px;
+}
+
+/* Stage 12: Real Photo Polaroid Stack */
+.ge-stack-stage {
+  position: relative;
+  width: min(268px, 82vw);
+  height: 315px;
+  margin: 6px auto 12px;
+  touch-action: pan-y;
+}
+
+.ge-stack-card {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px 12px 14px;
+  box-shadow: 0 16px 36px rgba(89, 13, 34, 0.2);
+  border: 1px solid #f2dce3;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  cursor: grab;
+  user-select: none;
+}
+
+.ge-stack-card:active {
+  cursor: grabbing;
+}
+
+.ge-stack-photo {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff5f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ge-stack-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.ge-stack-meta {
+  padding-top: 10px;
+  text-align: center;
+}
+
+.ge-stack-caption {
+  font-family: var(--ge-font-script);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #8b1236;
+  line-height: 1.25;
+}
+
+.ge-stack-date {
+  font-size: 0.68rem;
+  color: #9d6b7a;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.ge-stack-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+/* Stage 13: Gift Box & Polaroid */
+.ge-gift-btn {
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 12px;
+  transition: transform 0.15s ease;
+}
+
+.ge-gift-btn:active {
+  transform: scale(0.92);
+}
+
+.ge-tap-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ge-accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(201, 24, 74, 0.4);
+}
+
+.ge-polaroid {
+  background: #ffffff;
+  padding: 14px 14px 20px;
+  border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(89, 13, 34, 0.18);
+  max-width: 230px;
+  width: 100%;
+  animation: gePopWord 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ge-screen,
+  .ge-float-heart,
+  .ge-balloon-btn,
+  .ge-flame,
+  .ge-tap-hint {
+    animation: none !important;
+  }
+}

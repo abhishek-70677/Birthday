@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>A Special Gift For You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/gift-engine.css" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .gift-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .gift-top-controls {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .gift-audio-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(25, 10, 18, 0.42);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .gift-audio-btn:hover {
+      background: rgba(25, 10, 18, 0.65);
+      transform: scale(1.06);
+    }
+    .gift-create-link {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(25, 10, 18, 0.42);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .gift-create-link:hover {
+      background: rgba(25, 10, 18, 0.68);
+    }
+  </style>
+</head>
+<body>
+  <div class="gift-viewport">
+    <div class="gift-top-controls">
+      <a href="/create" class="gift-create-link">Customize</a>
+      <button type="button" class="gift-audio-btn" id="audio-toggle" aria-label="Toggle sound">
+        <svg id="audio-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+      </button>
+    </div>
+    <div id="gift-mount" style="width:100%;height:100%;"></div>
+  </div>
+
+  <script type="module">
+    import { GiftExperience } from '/gift-engine.js';
+
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    const giftId = pathParts[0] === 'gift' && pathParts[1] ? pathParts[1] : 'butterflyy';
+    const mount = document.getElementById('gift-mount');
+    const audioBtn = document.getElementById('audio-toggle');
+
+    let muted = false;
+    let instance = null;
+
+    async function init() {
+      try {
+        const shareUrl = `${window.location.origin}/gift/${encodeURIComponent(giftId)}`;
+        const [giftRes, qrRes] = await Promise.all([
+          fetch(`/api/gifts/${encodeURIComponent(giftId)}?view=1`),
+          fetch(`/api/qr?text=${encodeURIComponent(shareUrl)}`)
+        ]);
+        if (!giftRes.ok) {
+          mount.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:#240412;color:#fff;padding:24px;text-align:center;"><h2>Gift Not Found</h2><p style="opacity:0.75;">This gift link may have been removed.</p><a href="/create" style="color:#ff85a1;margin-top:12px;">Create a new gift</a></div>`;
+          return;
+        }
+        const { gift } = await giftRes.json();
+        const qrJson = qrRes.ok ? await qrRes.json() : { dataUrl: '' };
+        document.title = `For ${gift.recipientName} — Special Gift`;
+        instance = new GiftExperience(mount, gift, { qrDataUrl: qrJson.dataUrl });
+      } catch (err) {
+        mount.innerHTML = `<div style="color:#fff;padding:24px;text-align:center;">Unable to load gift.</div>`;
+      }
+    }
+
+    audioBtn.addEventListener('click', () => {
+      muted = !muted;
+      if (instance) instance.setMuted(muted);
+      audioBtn.innerHTML = muted
+        ? `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`
+        : `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+    });
+
+    init();
+  </script>
+</body>
+</html>
