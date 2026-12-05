@@ -7,12 +7,20 @@ class SoundEngine {
     this.bgTimer = null;
     this.bgPlaying = false;
     this.step = 0;
-    // Gentle romantic acoustic arpeggio frequencies (D major / G / A / Bm)
+    // Happy Birthday melody in G major ({ freq, dur } in ms)
     this.notes = [
-      293.66, 369.99, 440.0, 587.33, 440.0, 369.99,
-      196.0, 293.66, 392.0, 493.88, 392.0, 293.66,
-      220.0, 329.63, 440.0, 554.37, 440.0, 329.63,
-      246.94, 369.99, 493.88, 587.33, 493.88, 369.99
+      // Happy birthday to you
+      { freq: 293.66, dur: 300 }, { freq: 293.66, dur: 180 }, { freq: 329.63, dur: 450 },
+      { freq: 293.66, dur: 450 }, { freq: 392.00, dur: 450 }, { freq: 369.99, dur: 850 },
+      // Happy birthday to you
+      { freq: 293.66, dur: 300 }, { freq: 293.66, dur: 180 }, { freq: 329.63, dur: 450 },
+      { freq: 293.66, dur: 450 }, { freq: 440.00, dur: 450 }, { freq: 392.00, dur: 850 },
+      // Happy birthday dear butterflyy
+      { freq: 293.66, dur: 300 }, { freq: 293.66, dur: 180 }, { freq: 587.33, dur: 450 },
+      { freq: 493.88, dur: 450 }, { freq: 392.00, dur: 450 }, { freq: 369.99, dur: 450 }, { freq: 329.63, dur: 850 },
+      // Happy birthday to you
+      { freq: 523.25, dur: 300 }, { freq: 523.25, dur: 180 }, { freq: 493.88, dur: 450 },
+      { freq: 392.00, dur: 450 }, { freq: 440.00, dur: 450 }, { freq: 392.00, dur: 1100 }
     ];
   }
 
@@ -61,10 +69,10 @@ class SoundEngine {
     this.bgPlaying = true;
     const tick = () => {
       if (!this.bgPlaying || this.muted) return;
-      const freq = this.notes[this.step % this.notes.length];
-      this.playTone(freq, 0.45, 'triangle', 0.045);
+      const note = this.notes[this.step % this.notes.length];
+      this.playTone(note.freq, (note.dur / 1000) * 1.15, 'triangle', 0.045);
       this.step++;
-      this.bgTimer = setTimeout(tick, 340);
+      this.bgTimer = setTimeout(tick, note.dur);
     };
     tick();
   }
