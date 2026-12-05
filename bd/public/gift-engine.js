@@ -360,6 +360,7 @@ export class GiftExperience {
     this.sketchAnimFrame = null;
     this.folderPhotos = options.folderPhotos || [];
     this.polaroidIdx = 0;
+    this.wishAudio = null;
 
     this.sound = new SoundEngine();
     this.root = document.createElement('div');
@@ -406,6 +407,9 @@ export class GiftExperience {
 
   setMuted(muted) {
     this.sound.setMuted(muted);
+    if (muted && this.wishAudio) {
+      this.wishAudio.pause();
+    }
   }
 
   setQrDataUrl(url) {
@@ -479,6 +483,10 @@ export class GiftExperience {
     if (this.micStream) {
       this.micStream.getTracks().forEach((t) => t.stop());
       this.micStream = null;
+    }
+    if (this.wishAudio) {
+      this.wishAudio.pause();
+      this.wishAudio.currentTime = 0;
     }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -1432,43 +1440,30 @@ export class GiftExperience {
 
   speakBirthdayWish() {
     if (this.sound.muted) return;
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+    if (typeof Audio === 'undefined') return;
 
-    const speakNow = () => {
-      const utter = new SpeechSynthesisUtterance(
-        `Happy Birthday ${this.data.recipientName}! ${this.data.finalCaption}!`
-      );
-      utter.volume = 1.0;
-      utter.rate = 0.94;
-      utter.pitch = 1.18;
-
-      const voices = window.speechSynthesis.getVoices();
-      const femalePattern = /samantha|karen|victoria|moira|tessa|fiona|veena|zira|hazel|susan|jenny|aria|serena|kate|allison|ava|nicky|female|woman|google uk english female|google us english/i;
-      const malePattern = /\b(daniel|alex|fred|ralph|tom|oliver|arthur|david|mark|guy|male|rishi|aaron)\b/i;
-
-      const preferred =
-        voices.find((v) => /en/i.test(v.lang) && femalePattern.test(v.name)) ||
-        voices.find((v) => /en/i.test(v.lang) && !malePattern.test(v.name)) ||
-        voices.find((v) => /en/i.test(v.lang));
-
-      if (preferred) utter.voice = preferred;
-      window.speechSynthesis.speak(utter);
-    };
-
-    if (window.speechSynthesis.getVoices().length === 0) {
-      let spoken = false;
-      const onVoices = () => {
-        if (spoken) return;
-        spoken = true;
-        window.speechSynthesis.removeEventListener('voiceschanged', onVoices);
-        speakNow();
-      };
-      window.speechSynthesis.addEventListener('voiceschanged', onVoices);
-      setTimeout(onVoices, 250);
-    } else {
-      speakNow();
+    if (!this.wishAudio) {
+      const audio = new Audio();
+      const canOpus = audio.canPlayType('audio/ogg; codecs="opus"');
+      audio.src = canOpus ? '/birthday-wish.opus' : '/birthday-wish.mp3';
+      audio.preload = 'auto';
+      audio.addEventListener('error', () => {
+        if (!audio.src.endsWith('/birthday-wish.mp3')) {
+          audio.src = '/birthday-wish.mp3';
+          audio.play().catch(() => {});
+        }
+      });
+      audio.addEventListener('ended', () => {
+        if (this.data.musicEnabled && !this.sound.muted) {
+          this.sound.startMusic();
+        }
+      });
+      this.wishAudio = audio;
     }
+
+    this.sound.stopMusic();
+    this.wishAudio.currentTime = 0;
+    this.wishAudio.play().catch(() => {});
   }
 
   renderStage13Gift() {
