@@ -81,19 +81,23 @@ const DEFAULT_GIFT = {
   createdAt: new Date().toISOString()
 };
 
+async function loadSeedGifts() {
+  try {
+    const seedRaw = await fs.readFile(SEED_FILE, 'utf8');
+    const parsed = JSON.parse(seedRaw);
+    if (Array.isArray(parsed) && parsed.length) return parsed;
+  } catch {
+    // Fallback to DEFAULT_GIFT
+  }
+  return [DEFAULT_GIFT];
+}
+
 async function ensureDataFile() {
   await fs.mkdir(DATA_DIR, { recursive: true });
   try {
     await fs.access(DATA_FILE);
   } catch {
-    let initial = [DEFAULT_GIFT];
-    if (IS_VERCEL) {
-      try {
-        const seedRaw = await fs.readFile(SEED_FILE, 'utf8');
-        const parsed = JSON.parse(seedRaw);
-        if (Array.isArray(parsed) && parsed.length) initial = parsed;
-      } catch { /* use DEFAULT_GIFT */ }
-    }
+    const initial = IS_VERCEL ? await loadSeedGifts() : [DEFAULT_GIFT];
     await fs.writeFile(DATA_FILE, JSON.stringify(initial, null, 2), 'utf8');
   }
 }
@@ -101,12 +105,21 @@ async function ensureDataFile() {
 async function readGifts() {
   await ensureDataFile();
   const raw = await fs.readFile(DATA_FILE, 'utf8');
+  let gifts;
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [DEFAULT_GIFT];
+    gifts = Array.isArray(parsed) ? parsed : await loadSeedGifts();
   } catch {
-    return [DEFAULT_GIFT];
+    gifts = await loadSeedGifts();
   }
+
+  if (!gifts.some((g) => g && g.id === 'butterflyy')) {
+    const seed = await loadSeedGifts();
+    const butterfly = seed.find((g) => g && g.id === 'butterflyy') || DEFAULT_GIFT;
+    gifts.push(butterfly);
+  }
+
+  return gifts;
 }
 
 async function writeGifts(gifts) {
@@ -197,7 +210,11 @@ app.get('/api/gifts/:id', async (req, res) => {
   }
   if (req.query.view === '1') {
     gifts[idx].views = (gifts[idx].views || 0) + 1;
-    await writeGifts(gifts);
+    try {
+      await writeGifts(gifts);
+    } catch {
+      // Non-fatal if view count cannot be persisted
+    }
   }
   res.json({ gift: gifts[idx] });
 });
